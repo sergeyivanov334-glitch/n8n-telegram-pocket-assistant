@@ -1,0 +1,79 @@
+{
+  "name": "ERROR_TRIGGER_SHTTT_TELEGRAMM",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error-trigger-1",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Лист1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow.id": "={{ $json.workflow.id }}",
+            "workflow.name": "={{ $json.workflow.name }}",
+            "node.name": "={{ $json.execution.lastNodeExecuted }}",
+            "node.id": "={{ $json.execution.error.node?.id || '' }}",
+            "timeslamp": "={{ $now }}",
+            "execution URL": "={{ $json.execution.url }}",
+            "log": "={{ $json.execution.error.message }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "google-sheets-append-1",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [280, -120]
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_OWNER_CHAT_ID",
+        "text": "=Сбой в n8n.\nWorkflow: {{ $json.workflow.name }}\nНода: {{ $json.execution.lastNodeExecuted }}\nОшибка: {{ $json.execution.error.message }}\nExecution: {{ $json.execution.url }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "telegram-error-send-1",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [280, 140]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          { "node": "Append row in sheet", "type": "main", "index": 0 },
+          { "node": "Send a text message", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "notes": "Sanitized error workflow. Replace sheet id and owner chat id after import. Attach Google Sheets and Telegram credentials in n8n."
+  }
+}
